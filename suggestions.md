@@ -44,3 +44,11 @@ Melee implementation and the relationship between these abilities and a universa
 - Start with stable standard Godot 4 (GDScript), GitHub Desktop for a local checkout, and Blender for original asset work. Pin the exact engine version when initializing the project.
 - Repository: https://github.com/oMustang/Dashing
 - Visual references and both asset ZIPs have been received. Candidate packs: Drillimpact PSX First Person Arms and CodeCola PSX gun kit; see ASSET_LICENSES.md for terms and import findings.
+
+## Owner feedback implemented in prototype 0.2
+
+- Firm walking response instead of ice-like ground drift.
+- Four-slot loadout: 1 primary rifle, 2 secondary pistol, 3 simple knife, 4 empty. This does not yet add movement-melee abilities.
+- Walkable stairs with collision/head-clearance checks.
+- Momentum-preserving slide-jumps, downhill acceleration, ramp-lip launch, and a buffered slide input for chaining; tune from owner feedback rather than claiming an exact Rivals clone.
+- Supplied arms/guns textured and visible. Rough environment surfaces and knife authored for the prototype.

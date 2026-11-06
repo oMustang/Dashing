@@ -1,6 +1,6 @@
 # Dashing
 
-Standalone first-person movement shooter prototype. Godot **4.7.2 stable official ed1daf0bf**, standard/GDScript, Compatibility renderer, 60 Hz physics. Windows-first; current automated validation was on Linux headless Godot only.
+Standalone first-person movement shooter prototype. Godot **4.7.2 stable official ed1daf0bf**, standard/GDScript, Compatibility renderer, 60 Hz physics. Windows-first; engine validation and software-rendered visual checks were run on Linux. This revision still needs Windows playtesting.
 
 ## First run on Windows
 
@@ -14,15 +14,21 @@ Standalone first-person movement shooter prototype. Godot **4.7.2 stable officia
 | WASD / mouse | Move / look |
 | Space | Jump (buffered; no automatic bunny hopping yet) |
 | Left Shift | Directional dash, or forward with no movement input |
-| Left Ctrl | Start a slide while moving on the ground |
-| Left mouse | Accurate hitscan target practice |
-| R | Reload |
-| T | Reset position, movement state, and ammo |
+| Left Ctrl or C | Slide; jump during a slide to carry speed |
+| 1 / 2 / 3 / 4 | Rifle / pistol / knife / empty |
+| Mouse wheel | Cycle the four slots |
+| Left mouse | Fire / knife attack |
+| R | Reload the equipped gun |
+| T | Reset position, movement state, and loadout |
 | Escape | Settings / resume |
 
-Targets disappear after five hits and return after two seconds. This is an intentionally simple test range: no finished environment art, visible weapon/arms, audio, recoil, opponents, or combat replication yet. Stairs are a collision test; automatic stair stepping is pending, so use jump on steps if necessary. The slide collider stays low when a ceiling prevents standing. Test that behavior in the SLIDE tunnel.
+The four-slot HUD highlights the equipped item. Rifle: 30 rounds, automatic, 20 damage. Pistol: 12 rounds, semi-auto, 25 damage. Knife: 50 damage at up to 2.1m. Empty slot cannot attack. Targets have 100 health and return after two seconds. Gun magazines persist while switching; changing weapons cancels a reload without filling it. Reserve ammo is unlimited for this practice prototype.
 
-Sensitivity, vertical FOV, and volume persist in Godot's user settings. Fullscreen can be toggled but is not persisted yet. Camera shake, bob, and motion blur are absent. Tune movement in `resources/movement.tres` using the Inspector; defaults live in `scripts/shared/movement_tuning.gd`. One unit is one meter. Dash defaults: 16 m/s for 0.15s, 1s cooldown, one air dash per landing. Air speed after the dash is capped at 11 m/s.
+Normal walking stops firmly on release and changes direction without leftover sideways drift. Slides, slide-jumps, downhill slopes, and ramp lips carry earned speed; landing gives a short window to chain it. Stairs up to 32cm can be walked up; low ceilings prevent unsafe steps or standing. The right-side ramp has an open lip and a separate landing platform for slide-jump practice. See `docs/MOVEMENT_NOTES.md` for tuning and research limits.
+
+Textured first-person arms, rifle, and pistol use the supplied packs. The knife and rough environment surfaces are original prototype geometry/materials. Reload is a simple assembly dip, not a finished magazine animation. There is no audio, opponents, network combat, or final environment art yet. Some hand intersections and near-wall weapon clipping may remain; this is a playable art/mechanics iteration, not the portfolio release.
+
+Sensitivity, vertical FOV, and volume persist in Godot's user settings. Fullscreen can be toggled but is not persisted yet. Camera shake, bob, and motion blur are absent. Tune movement in `resources/movement.tres` using the Inspector; defaults live in `scripts/shared/movement_tuning.gd`. One unit is one meter. Dash defaults: 16 m/s for 0.15s, 1s cooldown, one air dash per landing. Earned momentum caps at 20 m/s; ordinary air control caps at 11 m/s. Runtime assets need no Blender installation.
 
 ## Source launch commands
 
@@ -33,6 +39,7 @@ godot --path .
 godot --headless --path . -- --server
 godot --headless --path . -- --connect 127.0.0.1
 godot --headless --path . --script res://tests/movement.gd
+godot --headless --path . --script res://tests/inventory.gd
 ```
 
 Server/connection modes currently validate transport and version handshake only. They do not launch a multiplayer arena or replicate player state. Run one server and two connection processes for the transport smoke test. UDP port 27877, maximum four peers, eight-second client timeout, five-second unverified-peer timeout. Build mismatch rejects connection. Close with Ctrl+C. Direct internet access and firewall configuration are not tested.
@@ -51,4 +58,4 @@ Install export templates matching Godot 4.7.2 through Editor > Manage Export Tem
 - `STATUS.md`: exact checks and remaining milestone work.
 - `ASSET_LICENSES.md`: proposed asset provenance and import findings.
 
-The source foundation was AI-assisted. Owner movement/art approval, Windows launch, profiling, and all real-network gameplay validation remain pending. No performance claims are made.
+The source foundation was AI-assisted. The first Windows range was playtested by the owner; this revision still needs Windows launch and human feel/art review. Profiling and real-network gameplay validation remain pending. No performance claims are made.

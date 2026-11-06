@@ -1,6 +1,17 @@
 extends Node3D
 
+var materials: Dictionary = {}
+
 func _ready() -> void:
+ for surface in ["concrete", "brick", "steel", "wood"]:
+  var material := StandardMaterial3D.new()
+  material.albedo_texture = load("res://assets/game/surfaces/%s.png" % surface)
+  material.roughness = 1.0
+  material.uv1_triplanar = true
+  material.uv1_world_triplanar = true
+  material.uv1_scale = Vector3.ONE * 0.55
+  material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+  materials[surface] = material
  var environment := WorldEnvironment.new()
  var settings := Environment.new()
  settings.background_mode = Environment.BG_COLOR
@@ -26,6 +37,15 @@ func _ready() -> void:
  block(Vector3(-11, 0.96, -3), Vector3(3.5, 1.92, 5), Color("8a897a"))
  var ramp := block(Vector3(11, 0.6, -2), Vector3(4, 0.3, 7), Color("929281"))
  ramp.rotation.x = deg_to_rad(16.0)
+ block(Vector3(11, 0.8, -9.5), Vector3(4, 1.6, 2), Color("8a897a"))
+ # Rough depot dressing made from original primitives and authored tiling surfaces.
+ for x in [-14.0, -7.0, 0.0, 7.0, 14.0]:
+  block(Vector3(x, 0.08, -17.3), Vector3(0.16, 0.16, 1.0), Color("5b655a"))
+ block(Vector3(-19.4, 1.45, 4), Vector3(0.16, 2.9, 2), Color("5b655a"))
+ for z in [-10.0, 2.0, 12.0]:
+  block(Vector3(19.4, 1.8, z), Vector3(0.12, 1.2, 2), Color("5b655a"))
+ for x in [-17.0, 16.5]:
+  block(Vector3(x, 0.65, -12), Vector3(1.4, 1.3, 1.4), Color("70583e"))
  for x in [-5.0, 5.0]:
   block(Vector3(x, 0.8, -4), Vector3(2, 1.6, 2), Color("5b655a"))
  # A low tunnel tests slide clearance and safe standing under ceilings.
@@ -54,10 +74,14 @@ func block(at: Vector3, size: Vector3, color: Color) -> StaticBody3D:
  var box := BoxMesh.new()
  box.size = size
  mesh.mesh = box
- var material := StandardMaterial3D.new()
- material.albedo_color = color
- material.roughness = 1.0
- mesh.material_override = material
+ var surface := "concrete"
+ if color == Color("a29a7c"):
+  surface = "brick"
+ elif color == Color("5b655a") or color == Color("6b6e66"):
+  surface = "steel"
+ elif color == Color("70583e"):
+  surface = "wood"
+ mesh.material_override = materials[surface]
  body.add_child(mesh)
  add_child(body)
  return body

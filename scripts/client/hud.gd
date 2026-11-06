@@ -4,6 +4,7 @@ var player: MovementBody
 var readout: Label
 var menu: PanelContainer
 var status: Label
+var slots: Array[Label] = []
 
 func _ready() -> void:
  var center := Label.new()
@@ -17,8 +18,22 @@ func _ready() -> void:
  readout.add_theme_font_size_override("font_size", 18)
  add_child(readout)
  var help := Label.new()
- help.text = "WASD move   SPACE jump   SHIFT dash   CTRL slide   LMB fire   R reload   T reset   ESC settings"
- help.position = Vector2(28, 675)
+ help.text = "WASD move   SPACE jump   SHIFT dash   CTRL/C slide   1–4 equip   LMB attack   R reload   T reset   ESC settings"
+ help.position = Vector2(28, 690)
+ help.add_theme_font_size_override("font_size", 14)
+ var bar := HBoxContainer.new()
+ bar.position = Vector2(28, 620)
+ bar.add_theme_constant_override("separation", 8)
+ add_child(bar)
+ for i in range(4):
+  var panel := PanelContainer.new()
+  panel.custom_minimum_size = Vector2(135, 48)
+  var label := Label.new()
+  label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  label.add_theme_font_size_override("font_size", 17)
+  panel.add_child(label)
+  slots.append(label)
+  bar.add_child(panel)
  add_child(help)
  menu = PanelContainer.new()
  menu.position = Vector2(380, 170)
@@ -28,7 +43,7 @@ func _ready() -> void:
  column.add_theme_constant_override("separation", 15)
  menu.add_child(column)
  status = Label.new()
- status.text = "DASHING / OFFLINE PROTOTYPE 0.1"
+ status.text = "DASHING / OFFLINE PROTOTYPE 0.2"
  column.add_child(status)
  slider(column, "Mouse sensitivity", 0.0005, 0.008, Preferences.sensitivity, func(v: float): Preferences.sensitivity = v)
  slider(column, "Vertical FOV", 55.0, 100.0, Preferences.vertical_fov, func(v: float): Preferences.vertical_fov = v)
@@ -69,5 +84,13 @@ func toggle_menu() -> void:
 func _process(_delta: float) -> void:
  var speed := Vector2(player.velocity.x, player.velocity.z).length()
  var mode := "SLIDE" if player.crouched else ("DASH" if player.dash_left > 0.0 else "MOVE")
- var weapon := "RELOADING" if player.reload_left > 0.0 else "%02d / 30" % player.ammo
- readout.text = "DASHING / OFFLINE RANGE\n%.1f m/s   %s   Dash %.1fs\n%s%s" % [speed, mode, player.dash_wait, weapon, "   HIT" if player.hit_left > 0.0 else ""]
+ var loadout: Loadout = player.inventory
+ var weapon := "%s  %02d / %d" % [loadout.weapon().name, loadout.rounds[loadout.selected], loadout.weapon().magazine]
+ if loadout.selected >= 2:
+  weapon = loadout.weapon().name
+ if loadout.reload_left > 0.0:
+  weapon += "  RELOADING"
+ readout.text = "DASHING / RANGE 0.2\n%.1f m/s   %s   Dash %.1fs\n%s%s" % [speed, mode, player.dash_wait, weapon, "   HIT" if player.hit_left > 0.0 else ""]
+ for i in range(4):
+  slots[i].text = "%d  %s" % [i + 1, Loadout.WEAPONS[i].name]
+  slots[i].modulate = Color("f3d68f") if i == loadout.selected else Color("929992")

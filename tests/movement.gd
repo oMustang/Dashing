@@ -72,6 +72,110 @@ func run() -> void:
  check(body.position.z > -0.66, "dash cannot tunnel through thin static wall")
  body.reset_at(Vector3.ZERO)
  check(body.velocity == Vector3.ZERO and body.dash_wait == 0 and body.slide_left == 0, "respawn clears movement state")
+ # Release/reversal must be firm even after high-speed travel.
+ body.reset_at(Vector3(10,0.01,3))
+ await physics_frame
+ for i in range(10):
+  body.simulate({"move": Vector2(0,-1)},1.0/60.0)
+  await physics_frame
+ body.simulate({},1.0/60.0)
+ check(Vector2(body.velocity.x,body.velocity.z).length() < 0.001,"walking stops on release without drifting")
+ body.simulate({"move": Vector2(1,0)},1.0/60.0)
+ body.simulate({"move": Vector2(-1,0)},1.0/60.0)
+ check(body.velocity.x < 0 and absf(body.velocity.z) < 0.001,"ground direction reverses without lateral drift")
+ for i in range(1,9):
+  add_box(world,Vector3(10,i*0.12,1-i*0.55),Vector3(3,i*0.24,0.55))
+ body.reset_at(Vector3(10,0.01,2))
+ await physics_frame
+ var top := 0.0
+ for i in range(70):
+  body.simulate({"move":Vector2(0,-1)},1.0/60.0)
+  top = maxf(top,body.position.y)
+  await physics_frame
+ print("MEASURE stair climb height: ",top," z: ",body.position.z)
+ check(top > 1.8 and body.position.z < -3.0,"walks up eight 24cm steps without jumping")
+ body.reset_at(Vector3(0,0.01,4))
+ await physics_frame
+ for i in range(10):
+  body.simulate({"move":Vector2(0,-1)},1.0/60.0)
+  await physics_frame
+ body.simulate({"slide":true,"move":Vector2(0,-1)},1.0/60.0)
+ await physics_frame
+ var slide_speed := Vector2(body.velocity.x,body.velocity.z).length()
+ body.simulate({"jump":true,"move":Vector2(0,-1)},1.0/60.0)
+ await physics_frame
+ check(Vector2(body.velocity.x,body.velocity.z).length() >= slide_speed-0.05 and body.velocity.y > 0,"slide-jump preserves speed")
+ var ramp := add_box(world,Vector3(20,1,0),Vector3(4,0.3,7))
+ ramp.rotation.x = deg_to_rad(16)
+ body.reset_at(Vector3(20,3,-2))
+ await physics_frame
+ for i in range(90):
+  body.simulate({},1.0/60.0)
+  await physics_frame
+ body.velocity = Vector3(0,0,9)
+ var fastest := 0.0
+ for i in range(30):
+  body.simulate({"slide":i==0,"move":Vector2(0,1)},1.0/60.0)
+  fastest = maxf(fastest,Vector2(body.velocity.x,body.velocity.z).length())
+  await physics_frame
+ print("MEASURE downhill speed: ",fastest)
+ check(fastest > 10.5,"downhill slope builds speed beyond entry boost")
+ body.reset_at(Vector3(20,3,2))
+ await physics_frame
+ for i in range(90):
+  body.simulate({},1.0/60.0)
+  await physics_frame
+ body.velocity = Vector3(0,0,-16)
+ var launch_y := 0.0
+ for i in range(35):
+  body.simulate({"slide":i==0,"move":Vector2(0,-1)},1.0/60.0)
+  if not body.is_on_floor():
+   launch_y = maxf(launch_y,body.velocity.y)
+  await physics_frame
+ print("MEASURE ramp exit vertical speed: ",launch_y)
+ check(launch_y > 1.0,"uphill slide leaves ramp with upward tangent momentum")
+ # Descending should remain grounded, and overhead clearance must prevent stepping.
+ body.reset_at(Vector3(10,1.93,-3.4))
+ await physics_frame
+ for i in range(80):
+  body.simulate({"move":Vector2(0,1)},1.0/60.0)
+  await physics_frame
+ check(body.position.y < 0.03 and body.is_on_floor(),"walks back down staircase to floor")
+ add_box(world,Vector3(30,0.12,0),Vector3(3,0.24,1))
+ add_box(world,Vector3(30,2.1,0),Vector3(4,0.3,5))
+ body.reset_at(Vector3(30,0.01,2))
+ await physics_frame
+ var blocked_height := 0.0
+ for i in range(40):
+  body.simulate({"move":Vector2(0,-1)},1.0/60.0)
+  blocked_height = maxf(blocked_height,body.position.y)
+  await physics_frame
+ check(blocked_height < 0.05,"low ceiling blocks unsafe step-up")
+ add_box(world,Vector3(-20,1.4,0),Vector3(4,0.4,4))
+ body.reset_at(Vector3(-20,0.01,0))
+ body._set_crouched(true) # Enter low tunnel in a physically valid crouched state.
+ await physics_frame
+ for i in range(5):
+  body.simulate({},1.0/60.0)
+  await physics_frame
+ body._set_crouched(true)
+ body._set_crouched(false)
+ check(body.crouched,"cannot stand through tunnel ceiling")
+ body.position.x = -25
+ await physics_frame
+ body._set_crouched(false)
+ check(not body.crouched,"stands again after clearing tunnel")
  world.queue_free()
  await process_frame
  quit(failures)
+
+func add_box(world: Node3D, at: Vector3, size: Vector3) -> StaticBody3D:
+ var obstacle := StaticBody3D.new()
+ var shape := BoxShape3D.new()
+ shape.size = size
+ var collision := CollisionShape3D.new()
+ collision.shape = shape
+ obstacle.add_child(collision)
+ obstacle.position = at
+ world.add_child(obstacle)
+ return obstacle

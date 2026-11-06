@@ -1,6 +1,6 @@
 extends StaticBody3D
 
-var hits: int = 0
+var health: int = 100
 var restore_left: float = 0.0
 var mesh: MeshInstance3D
 
@@ -19,12 +19,12 @@ func _ready() -> void:
  mesh.material_override = material
  add_child(mesh)
 
-func take_hit() -> void:
+func take_hit(damage: int = 20) -> void:
  if restore_left > 0.0:
   return
- hits += 1
- mesh.scale = Vector3(1.0, 1.0 - hits * 0.08, 1.0)
- if hits >= 5:
+ health = maxi(0, health - damage)
+ mesh.scale = Vector3(1.0, 0.6 + health * 0.004, 1.0)
+ if health <= 0:
   mesh.hide()
   collision_layer = 0
   restore_left = 2.0
@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
   return
  restore_left -= delta
  if restore_left <= 0.0:
-  hits = 0
+  health = 100
   collision_layer = 1
   mesh.scale = Vector3.ONE
   mesh.show()

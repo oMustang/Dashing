@@ -1,48 +1,40 @@
-# Dashing status — November 5, 2026
+# Dashing 0.2 status — November 5, 2026
 
-## Current milestone
+## Current scope
 
-Milestone 0 foundation plus an early offline movement range. **Milestone 0 is not fully accepted.** There is no authoritative multiplayer gameplay yet. Engine pinned to 4.7.2.stable.official.ed1daf0bf, verified by the Linux executable. The Windows editor version was supplied by the owner.
+Revision addresses the owner's five requests after Windows playtesting the initial range: firmer movement, four loadout slots, walkable stairs, fluid ramp slides, and textured arms/guns. Core remains an offline range; full Milestone 0/portfolio acceptance is still pending. Pinned Godot: 4.7.2.stable.official.ed1daf0bf.
 
-## Implemented
+## Changed
 
-- Project, folders, Windows/Linux export presets, reproducible source launch commands.
-- Offline range with static collision, runway, staircase, ramp, low slide tunnel, cover, and target practice.
-- Shared command-driven movement, immediate mouse look, buffered jump/coyote time, grounded slide with head-clearance check, collision-aware dash, and reset.
-- 30-round accurate hip fire, 600 RPM, 1.6s reload, five-hit static targets. No weapon art/audio/recoil yet.
-- Escape settings, sensitivity, vertical FOV, volume persistence; fullscreen toggle.
-- Headless ENet transport modes, build handshake, rejection, timeouts, disconnect cleanup. CLI-only; no connection UI or replicated gameplay yet.
+- Rendered movement uses physics interpolation while mouse-look samples directly, so translation is not restricted to visibly stepping at 60fps.
+- Walking stops on release and redirects without lateral drift. Earned slide/dash speed is separate, with a short landing window for chaining.
+- Slide input buffers for 140ms. Slide-jumps preserve speed; downhill ramps accelerate; uphill lips retain upward momentum. C and Ctrl both slide. Maximum earned speed: 20 m/s. Numeric tuning is original, not extracted from Rivals.
+- Stairs up to 32cm use swept clearance and a tread probe, with brief step grace for the rounded capsule. Visual camera rise is smoothed. Low ceilings block stepping/standing; descent uses floor snap.
+- 1 rifle (30), 2 pistol (12), 3 knife, 4 empty. Number keys and mouse wheel select. Independent magazines, reload cancellation, semi-auto pistol, short-range knife, and inactive empty slot.
+- CodeCola rifle/pistol meshes use corrected texture assignments and embedded-image GLBs. Drillimpact rig uses glove texture, grab finger poses and custom grip placement. Simple knife and four rough procedural environment surfaces added.
+- Source Blender/FBX assets and credits included. Source directory is ignored by Godot; runtime requires no Blender. Reload/knife motion is a basic procedural placeholder.
 
-## Acceptance evidence
+## Verification
 
-| Check | Result | Evidence / limitation |
+| Check | Result | Evidence |
 | --- | --- | --- |
-| Pinned Linux Godot executable runs | PASS | 4.7.2 stable ed1daf0bf |
-| Runtime-only project imports | PASS | Headless editor import; raw source art excluded |
-| Offline range launches | PASS | 180 headless frames; visuals and input feel not covered |
-| Ground speed | PASS | 7 m/s after acceleration at 60 Hz |
-| No diagonal boost | PASS | Normalized diagonal stayed below 7.01 m/s |
-| Jump apex | PASS | 1.2352m, within initial 5% of 1.3m at 60 Hz |
-| Dash distance | PASS | 2.4000m over nine physics ticks |
-| Dash against thin wall | PASS | 0.1m static wall stops dash |
-| Reset clears movement state | PASS | Automated state assertions |
-| Two local connection processes | PASS | Two separate headless clients accepted by one ENet server; no combat replication |
-| Build mismatch rejected | PASS | Separate client with intentionally different build string exits 1 with Build mismatch and no script errors |
-| Windows editor / packaged export | NOT RUN | Owner PC required; no Windows binary delivered |
-| Linux dedicated-server export | NOT RUN | Source headless server tested, export templates not installed here |
-| Rendered appearance / mouse feel | NOT RUN | Owner playtest required |
-| 30/60/120 render-FPS comparison | NOT RUN | Current movement checks only at fixed 60 Hz headlessly |
-| Slide ceiling / slopes / stairs human checks | NOT RUN | Safe-standing implementation exists; stair stepping remains pending |
-| Server shutdown by user signal | NOT RUN | Process auto-exit tested; user Ctrl+C handling not explicitly measured |
-| Internet / impaired networking / combat | NOT RUN | Deferred to later milestones |
-| Art review | NOT RUN | References received; test corner not built |
+| Fixed-60-Hz movement regression | PASS | 16 assertions: speed, diagonal input, apex, dash, wall collision, reset, stop/reversal, stairs, slide/ramp behavior, ceiling/standing |
+| Jump apex / dash distance | PASS | Approximately 1.3002m / 2.4000m |
+| Eight 24cm steps without jumping | PASS | Climbed approximately 1.922m; descending back to floor also passes |
+| Low ceiling / crouch recovery | PASS | Unsafe step blocked; cannot stand in tunnel; stands after exiting |
+| Downhill slide / uphill ramp exit | PASS | Test fixture reached approximately 12.18m/s downhill; upward exit velocity remained positive |
+| Loadout regression | PASS | 9 assertions: selection, cadence, independent ammo, reload cancel, knife, empty, reset |
+| Visible first-person models | PASS | Actual Linux software-rendered captures inspected for rifle, pistol, knife, and empty slot |
+| Windows revision 0.2 / human feel | NOT RUN | Owner must pull and playtest; original 0.1 Windows playtest supplied the feedback |
+| Packaged Windows/Linux exports | NOT RUN | Export presets exist; no packaged binary delivered |
+| FPS comparison / hardware profiling | NOT RUN | No performance or human-feel claim inferred from headless tests |
+| Multiplayer gameplay / internet | NOT RUN | Transport handshake foundation only; no combat replication |
+| Portfolio art approval | NOT RUN | Rough art pass only; hand intersections/near-wall view clipping and unfinished reload remain possible |
 
-## Asset findings and blockers
-
-Received both asset ZIPs. Arms GLB has the current rig and named clips; guns reference missing .psd files despite included PNGs. Source binaries are retained in the conversation, excluded from this foundation commit. No Blender or graphical display is available here. Neither pack includes a license file; source-page terms recorded in ASSET_LICENSES.md. Art integration is pending rather than substituted with unrelated assets.
+Prior foundation transport check: two headless local peers connected; mismatched build rejected. This revision does not extend the networking scope.
 
 ## Next three tasks
 
-1. Owner: pull main, import project.godot in 4.7.2, press F5, report launch errors and movement feel.
-2. Add connection UI and complete remaining Milestone 0 checks; then implement authoritative two-player movement/prediction.
-3. Repair gun materials, assemble one weapon with the new arms, and render an art test corner for review before dressing the arena.
+1. Owner: Fetch/Pull main, run F5, judge stopping/turning, climb stairs, and test C→Space plus ramp exits.
+2. Tune movement and first-person grip/reload presentation from Windows feedback; keep rough art limits explicit.
+3. Continue connection UI and authoritative two-player movement/prediction after this offline revision is accepted.
