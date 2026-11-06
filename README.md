@@ -15,7 +15,7 @@ Standalone first-person movement shooter prototype. Godot **4.7.2 stable officia
 | Space | Jump (buffered; no automatic bunny hopping yet) |
 | Left Shift | Directional dash, or forward with no movement input |
 | Left Ctrl or C | Slide; jump during a slide to carry speed |
-| 1 / 2 / 3 / 4 | Rifle / pistol / empty / empty |
+| 1 / 2 / 3 / 4 | Rifle / pistol / shotgun / Uzi |
 | Mouse wheel | Cycle the four slots |
 | Left mouse | Fire |
 | R | Reload the equipped gun |
@@ -26,7 +26,7 @@ The four-slot HUD highlights the equipped item. Rifle: 30 rounds, automatic, 20 
 
 Normal walking stops firmly on release and changes direction without leftover sideways drift. Slides, slide-jumps, downhill slopes, and ramp lips carry earned speed; landing gives a short window to chain it. Stairs up to 32cm can be walked up; low ceilings prevent unsafe steps or standing. The right-side ramp has an open lip and a separate landing platform for slide-jump practice. See `docs/MOVEMENT_NOTES.md` for tuning and research limits.
 
-All four Retro Weapon Pack sets and their animation libraries, original textures, projectiles, spare magazines and FX building blocks are imported. The live loadout uses its coordinated rifle and pistol arms, draw, fire and reload animations. Slots 3–4 are empty because this pack has no knife. Editable rigs with packed textures are in `assets/source/retro`; Godot uses exported GLBs and does not require Blender. Movement and the environment are unchanged. There is no audio, opponents or network combat yet.
+All four Retro Weapon Pack sets and their animation libraries, original textures, projectiles, spare magazines and FX building blocks are imported. The live loadout uses its coordinated rifle and pistol arms, draw, fire and reload animations. Slots 3–4 equip the shotgun and Uzi (the supplied SMG set). Reloads: rifle 3.5s, pistol 1.7s, Uzi 2.8s; shotgun loads one shell per second and has a one-second fire/pump cycle. Muzzle flashes, smoke, casing ejection and impact debris use the included FX assets. Editable rigs with packed textures are in `assets/source/retro`; Godot uses exported GLBs and does not require Blender. Movement and the environment are unchanged. There is no audio, opponents or network combat yet.
 
 Sensitivity, vertical FOV, and volume persist in Godot's user settings. Fullscreen can be toggled but is not persisted yet. Camera shake, bob, and motion blur are absent. Tune movement in `resources/movement.tres` using the Inspector; defaults live in `scripts/shared/movement_tuning.gd`. One unit is one meter. Dash defaults: 16 m/s for 0.15s, 1s cooldown, one air dash per landing. Earned momentum caps at 20 m/s; ordinary air control caps at 11 m/s. Runtime assets need no Blender installation.
 

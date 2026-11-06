@@ -9,6 +9,7 @@ var hit_left: float = 0.0
 var view: Node3D
 var inventory := Loadout.new()
 var stair_camera_offset: float = 0.0
+var effects: Node3D
 
 func _ready() -> void:
  super._ready()
@@ -20,6 +21,9 @@ func _ready() -> void:
  camera.keep_aspect = Camera3D.KEEP_HEIGHT
  add_child(camera)
  camera.current = true
+ effects = Node3D.new()
+ effects.set_script(preload("res://scripts/client/combat_fx.gd"))
+ add_child(effects)
  view = Node3D.new()
  view.set_script(preload("res://scripts/client/view_model.gd"))
  camera.add_child(view)
@@ -77,19 +81,26 @@ func _process(delta: float) -> void:
  camera.global_rotation = Vector3(pitch, yaw, 0.0)
  camera.fov = Preferences.vertical_fov
  var reload_fraction := 1.0 - inventory.reload_left / maxf(inventory.weapon().reload, 0.001)
- view.animate(delta, inventory.reload_left > 0.0, reload_fraction, slide_left > 0.0)
+ view.animate(delta, inventory.reload_left > 0.0, reload_fraction, slide_left > 0.0, inventory.reload_stage)
 
 func _attack() -> void:
  view.attack()
+ effects.shot(camera, inventory.selected)
  var start := camera.global_position
- var end: Vector3 = start - camera.global_basis.z * inventory.weapon().range
- var query := PhysicsRayQueryParameters3D.create(start, end)
- query.exclude = [get_rid()]
- var result := get_world_3d().direct_space_state.intersect_ray(query)
- if not result.is_empty() and result.collider.has_method("take_hit"):
-  result.collider.take_hit(inventory.weapon().damage)
-  hit_left = 0.12
-
+ var pellets: int = inventory.weapon().get("pellets", 1)
+ for pellet in range(pellets):
+  var direction := -camera.global_basis.z
+  if pellets > 1:
+   direction = (direction + camera.global_basis.x * randf_range(-0.055, 0.055) + camera.global_basis.y * randf_range(-0.055, 0.055)).normalized()
+  var end: Vector3 = start + direction * inventory.weapon().range
+  var query := PhysicsRayQueryParameters3D.create(start, end)
+  query.exclude = [get_rid()]
+  var result := get_world_3d().direct_space_state.intersect_ray(query)
+  if not result.is_empty():
+   effects.impact(result.position, result.normal)
+   if result.collider.has_method("take_hit"):
+    result.collider.take_hit(inventory.weapon().damage)
+    hit_left = 0.12
 func respawn() -> void:
  reset_at(Vector3(0.0, 0.05, 10.0))
  rotation = Vector3.ZERO

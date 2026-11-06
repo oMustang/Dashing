@@ -86,8 +86,7 @@ func _process(_delta: float) -> void:
  var mode := "SLIDE" if player.crouched else ("DASH" if player.dash_left > 0.0 else "MOVE")
  var loadout: Loadout = player.inventory
  var weapon := "%s  %02d / %d" % [loadout.weapon().name, loadout.rounds[loadout.selected], loadout.weapon().magazine]
- if loadout.selected >= 2:
-  weapon = loadout.weapon().name
+
  if loadout.reload_left > 0.0:
   weapon += "  RELOADING"
  readout.text = "DASHING / RANGE 0.2\n%.1f m/s   %s   Dash %.1fs\n%s%s" % [speed, mode, player.dash_wait, weapon, "   HIT" if player.hit_left > 0.0 else ""]

@@ -14,3 +14,9 @@ assets/game/pistol_*.png
 # Godot regenerates these unpacked copies from embedded pack textures.
 assets/game/retro/*.png
 assets/game/retro/extras/*.png
+# Import metadata for PNG copies regenerated from GLBs.
+assets/game/arms*.png.import
+assets/game/rifle_*.png.import
+assets/game/pistol_*.png.import
+assets/game/retro/*.png.import
+assets/game/retro/extras/*.png.import

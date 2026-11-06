@@ -7,10 +7,10 @@ func verify() -> void:
  root.add_child(view)
  for slot in range(4):
   view.equip(slot)
-  if slot < 2:
+  if slot < 4:
    assert(view.model.find_children("*", "MeshInstance3D", true, false).size() >= 2, "Arms and gun meshes must be present")
    print("SLOT ",slot," clips ",view.animation.get_animation_list())
-   assert(view.clips.has("reload") and view.clips.has("fire"))
+   assert(view.clips.has("reloadstart" if slot == 2 else "reload") and view.clips.has("fire"))
    view.animate(0.016,true,0.5,false)
    view.animate(0.016,false,0.0,false)
    view.attack()

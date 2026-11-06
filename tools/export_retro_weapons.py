@@ -25,10 +25,21 @@ def key(name):
             'aimfireaiming': 'fireaiming', 'interact': 'interaction'}.get(value, value)
 
 
+def action_curves(action):
+    if hasattr(action, 'fcurves'):
+        return action.fcurves
+    if not action.slots:
+        slot = action.slots.new(id_type='OBJECT', name='Rig')
+        layer = action.layers.new('Baked')
+        strip = layer.strips.new(type='KEYFRAME')
+        return strip.channelbag(slot, ensure=True).fcurves
+    return action.layers[0].strips[0].channelbags[0].fcurves
+
+
 def apply_action(obj, action, frame):
     # Apply channels directly so separate movement and mechanism actions can be
     # layered on the shotgun rig, as in the supplied animation files.
-    for fc in action.fcurves:
+    for fc in action_curves(action):
         path = fc.data_path
         if '.' in path:
             owner, attr = path.rsplit('.', 1)
@@ -44,7 +55,7 @@ def apply_action(obj, action, frame):
 
 def curves(action, path, values):
     for index in range(len(values[0])):
-        fc = action.fcurves.new(path, index=index)
+        fc = action_curves(action).new(path, index=index)
         fc.keyframe_points.add(len(values))
         fc.keyframe_points.foreach_set('co', [v for i, value in enumerate(values) for v in (i + 1, value[index])])
         for point in fc.keyframe_points:
@@ -78,14 +89,24 @@ def export(kind, out):
         name = action.name.lower()
         if name.startswith((kind.lower() + '_', 'shotgun01_', 'movement_')) or (kind == 'SMG' and name in ['aimstart', 'aimend', 'aimpose']):
             gun_actions.setdefault(key(action.name), []).append(action)
+    movement_controller = bpy.data.objects.get('Empty') if kind == 'Shotgun' else None
+    movement_basis = movement_controller.matrix_basis.copy() if movement_controller else None
+    if movement_controller:
+        movement_controller.animation_data_clear()
     base_arm = arm_actions['idle']
     base_gun = gun_actions['idle']
     original_objects = [o.matrix_basis.copy() for o in rigs]
     original_bones = [[p.matrix_basis.copy() for p in o.pose.bones] for o in rigs]
     constraints = [(c, c.influence) for o in rigs for p in o.pose.bones for c in p.constraints]
 
+    if kind == 'Shotgun':
+        left_control = arms.pose.bones['ctrl_HandIK_l']
+        forearm = gun.pose.bones['Forearm']
+
     def evaluate(clip, frame):
         scene.frame_set(frame)
+        if movement_controller:
+            movement_controller.matrix_basis = movement_basis.copy()
         for obj, basis, poses in zip(rigs, original_objects, original_bones):
             obj.matrix_basis = basis
             for bone, matrix in zip(obj.pose.bones, poses):
@@ -97,12 +118,31 @@ def export(kind, out):
             apply_action(gun, action, 1)
         # Exact authored arm actions take precedence; aiming cycles use aim pose.
         arm_action = arm_actions.get(clip, arm_actions.get('aimpose', base_arm) if 'aim' in clip else base_arm)
+        if kind == 'Shotgun' and clip == 'reloadstep':
+            # This action is sparse: it inherits the detached support-hand state
+            # from ReloadStart, then animates its shell attachment independently.
+            left_control.constraints['Child Of'].influence = 0.0
         apply_action(arms, arm_action, frame)
         for action in gun_actions[clip]:
-            apply_action(gun, action, frame)
+            if kind == 'Shotgun' and clip == 'draw' and action.name.lower().startswith('movement_'):
+                # Original pack: Main is constrained to Empty. Moving the gun
+                # armature instead bypasses that authored controller hierarchy.
+                apply_action(movement_controller, action, frame)
+            else:
+                apply_action(gun, action, frame)
         bpy.context.view_layer.update()
 
     evaluate('idle', 1)
+    if kind == 'Shotgun':
+        # Store actual deforming-bone poses, not only the IK control: constraint
+        # evaluation can overwrite a manually positioned control during baking.
+        left_indices = [i for i, bone in enumerate(arms.pose.bones) if bone.name.lower().endswith('_l')]
+        idle_left_world = {i: arms.matrix_world @ arms.pose.bones[i].matrix for i in left_indices}
+        forearm_idle_world = gun.matrix_world @ forearm.matrix
+        grip_bones = {i: forearm_idle_world.inverted() @ pose for i, pose in idle_left_world.items()}
+        evaluate('reloadstep', 1)
+        loading_left_world = {i: arms.matrix_world @ arms.pose.bones[i].matrix for i in left_indices}
+        evaluate('idle', 1)
     rig_rest_world = [o.matrix_world.copy() for o in rigs]
     root_matrix = Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Scale(.01, 4) @ bpy.data.objects['Camera'].matrix_world.inverted()
     samples, references, manifest = {}, {}, {}
@@ -112,7 +152,24 @@ def export(kind, out):
         frames = []
         for frame in range(1, end + 1):
             evaluate(clip, frame)
-            frames.append([(o.matrix_world.copy(), [p.matrix.copy() for p in o.pose.bones]) for o in rigs])
+            sample = [(o.matrix_world.copy(), [p.matrix.copy() for p in o.pose.bones]) for o in rigs]
+            if kind == 'Shotgun' and clip in ('draw', 'reloadstart'):
+                arm_inverse = sample[0][0].inverted()
+                if clip == 'draw':
+                    # Preserve the pack's authored gun/right-hand draw exactly.
+                    # Only keep the left support arm attached to the animated pump.
+                    pump_world = sample[1][0] @ sample[1][1][list(gun.pose.bones).index(forearm)]
+                    for i in left_indices:
+                        sample[0][1][i] = arm_inverse @ pump_world @ grip_bones[i]
+                else:
+                    # Leave the existing grip smoothly and meet the first shell
+                    # insertion pose. Skip the source attachment-switch keys
+                    # that briefly snap the hand toward the trigger.
+                    t = (frame - 1) / max(1, end - 1)
+                    t = t * t * (3.0 - 2.0 * t)
+                    for i in left_indices:
+                        sample[0][1][i] = arm_inverse @ idle_left_world[i].lerp(loading_left_world[i], t)
+            frames.append(sample)
         samples[clip] = frames
         # Numerical source/export comparison at start, middle and end of every clip.
         references[clip] = {str(f): {o.name: {p.name: [list(row) for row in root_matrix @ frames[f - 1][ri][0] @ frames[f - 1][ri][1][bi]] for bi, p in enumerate(o.pose.bones)} for ri, o in enumerate(rigs)} for f in sorted({1, (end + 1) // 2, end})}
@@ -140,6 +197,24 @@ def export(kind, out):
             track = obj.animation_data.nla_tracks.new()
             track.name = clip
             track.strips.new(clip, 1, action)
+    for mesh in meshes:
+        for mi, old_material in enumerate(mesh.data.materials):
+            if old_material is None:
+                continue
+            texture = ('FP_Arms/Texture/FPS_Arms_Albedo.png' if 'Arms' in mesh.name else
+                       'Guns/AdditionalMeshes/Projectiles/Texture/Projectiles_Albedo.png' if 'Projectiles' in old_material.name else
+                       f'Guns/{kind}_01/Textures/{kind}_01_Albedo.png')
+            material = bpy.data.materials.new(old_material.name + '_Albedo')
+            material.use_nodes = True
+            nodes = material.node_tree.nodes
+            shader = nodes.get('Principled BSDF')
+            shader.inputs['Roughness'].default_value = 1.0
+            shader.inputs['Specular IOR Level'].default_value = 0.0
+            image = nodes.new('ShaderNodeTexImage')
+            image.image = bpy.data.images.load(str(out / 'assets/game/retro/pack' / texture), check_existing=True)
+            image.interpolation = 'Closest'
+            material.node_tree.links.new(image.outputs['Color'], shader.inputs['Base Color'])
+            mesh.data.materials[mi] = material
     root = bpy.data.objects.new('Viewmodel', None)
     scene.collection.objects.link(root)
     root.matrix_world = root_matrix
@@ -160,7 +235,7 @@ def export(kind, out):
     path = dest / f'{kind.lower()}.glb'
     bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_selection=True, export_animations=True,
         export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_optimize_animation_size=True,
-        export_all_influences=True, export_yup=True, export_cameras=False, export_lights=False)
+        export_apply=True, export_all_influences=True, export_yup=True, export_cameras=False, export_lights=False)
     data = path.read_bytes()
     gltf = json.loads(data[20:20 + struct.unpack_from('<I', data, 12)[0]])
     assert len(gltf.get('meshes', [])) >= 2 and gltf.get('images'), 'Missing geometry or textures'

@@ -1,3 +1,28 @@
+# Original ZIP shotgun pullout controller correction
+
+Restored assets/source/retro/shotgun_viewmodel.blend directly from RetroWeaponPack_V1.zip's FP_Arms_Shotgun_01_Anims.blend. Inspection found that movement_DrawWeapon belongs to the Empty controller, which drives the shotgun Main bone via Child Of; the previous exporter incorrectly applied it to the gun armature object. Draw now evaluates the original controller hierarchy, retains authored arm motion and timing, and keeps the left support arm attached to Forearm/pump. Controller animation is cleared/reset per sample to avoid leaked NLA state. Existing reload corrections remain. Rebuilt shotgun.glb; no game tests or captures run, per owner preference.
+# Restored pack shotgun draw
+
+Removed the custom whole-assembly sweep. Shotgun draw again samples the original movement_DrawWeapon and arms_DrawWeapon actions at their authored timing. The only draw override keeps the left support arm at its idle grip relative to the animated Forearm/pump bone throughout. Approved reload motion remains. Rebuilt shotgun.glb only; no playtest run, per owner preference.
+# Unified shotgun pullout sweep
+
+Replaced the shotgun draw bake with a one-second, eased camera-relative sweep of the complete idle assembly: gun, both arms and fingers move together from below/right into the firing pose. Grip offsets remain fixed throughout. Reload clips retain the approved motion. Rebuilt shotgun.glb. No playtest or test suite run, per owner preference.
+# Shotgun support-hand pullout and reload entry
+
+Shotgun draw now bakes the actual left deforming bones at fixed offsets from the animated pump for every frame, including the first. Replaced ReloadStart's abrupt attachment-switch poses with a smooth path from the idle support grip to the existing ReloadStep entry pose. Shell insertion and closing animation remain as in the preceding correction. Rebuilt shotgun.glb only. No game tests or captures run, per owner preference.
+# Shotgun left-hand animation bake correction
+
+Rebuilt shotgun.glb from its Blender source. ReloadStep now explicitly disables the support-hand Forearm attachment inherited from the idle pose before applying its shell-attachment keys; the previous sparse-action reset incorrectly kept both attachments active during insertion. Draw now samples the left-hand IK target from its authored idle grip relative to the animated Forearm bone, instead of relying on the source Child Of inverse transform. Removed the prior runtime left-bone smoothing workaround. The exporter supports Blender 5 layered actions and rebuilds simple supplied-albedo materials for export. No game tests or captures were run, following the owner's request. Muzzle flash and smoke remain removed.
+# Shotgun reload and FX adjustment
+
+Added a 100ms left-arm pose blend at shotgun reload reach/insertion/repeated-shell/closing-pump transitions to prevent hard cuts from manually seeking separate clips. Other weapons use their existing animation path. Removed runtime muzzle flash and smoke spawning; shell ejection and impact debris remain. No tests or captures run for this adjustment, at the owner's request; playtest pending.
+# Four-weapon loadout and effects — November 6, 2026
+
+- Restored the source arms Mirror geometry in all four GLBs, remapped skin joints and converted mesh coordinates to the existing animation bind space. All authored animation tracks remain intact. Exporter now applies geometry modifiers. `tools/restore_retro_hands.py` reproduces the repair with Blender 5.2.
+- Slots 1–4: rifle, pistol, shotgun, Uzi (supplied SMG). Shotgun: six shells, eight pellets, one-second fire/pump cycle. Uzi: 32 rounds, automatic. New stats are initial tuning.
+- Reloads: rifle 3.5s, pistol 1.7s, Uzi 2.8s. Shotgun credits each shell after one second, uses start/step/end clips and a final one-second closing pump. Switching retains inserted shells; firing can interrupt loading when a shell is available.
+- Included muzzle-flash/noise textures, smoke mesh, caliber-specific shell meshes and wall-hit debris now spawn during combat and clean themselves up. No sound assets were supplied.
+- Validation: 16 inventory assertions pass; all four equipped models and animation bindings pass; Windows GPU captures inspected for rifle, shotgun and Uzi. Headless game launch passes. Movement suite has three failures (ground speed, diagonal speed and uphill ramp launch); no movement files were edited by this change. Human playfeel and full animation visual review remain pending.
 # Full Retro Weapon Pack import and alignment correction — November 6, 2026
 
 All four coordinated weapon sets, complete source action libraries, supplied textures, spare magazines, projectiles and FX building blocks are imported. The active loadout remains rifle/pistol. The export now preserves armature-object movement by baking it into root bones, resets sparse action defaults, and retains skin influences. See docs/RETRO_WEAPONS.md for the effect inventory, retargeting options and editing workflow. Movement, environment, project settings and weapon balance are unchanged. Godot import and animation bindings pass for all four weapons (72 clips); all nine inventory assertions pass. Source/export comparison passes for 14,170 sampled bone positions at a 0.5mm tolerance. Windows visual/playfeel review remains with the owner.
