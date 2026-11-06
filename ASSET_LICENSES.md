@@ -1,16 +1,15 @@
-# Asset provenance and inspection
+# Asset provenance
 
-The current playable range uses generated primitive geometry, default engine font, and authored code. It contains no Valve/CS/GunZ assets. Uploaded reference screenshots are art references only and are not redistributed in this repository.
+Dashing 0.2 uses the two owner-supplied packs below. Repository is private. Reference screenshots are not game assets and are not redistributed.
 
-## Candidate assets supplied by owner
-
-| Pack | Author/source | Published terms | Inspection and status |
+| Files | Author and source | Terms published by author | Changes |
 | --- | --- | --- | --- |
-| PSX First Person Arms | Drillimpact — https://drillimpact.itch.io/psx-first-person-arms-free | Author labels the pack CC0. | Current arms_rig.glb, .fbx, .blend, skin/glove textures, and 18 named animation clips inspected structurally. Old Versions folder excluded from planned integration. |
-| PSX gun pack / firearms basic kit | CodeCola — https://codecola.itch.io/psx-retro-style-gun-kit | Author permits use in projects, requires credit, prohibits asset resale. This is not a CC0 pack. | Seven FBX models plus PNG textures. Imports refer to absent .psd files; PNG materials require explicit reassignment before use. |
+| assets/game/arms_runtime.glb; assets/game/gloves.png; assets/source/drillimpact/* | Drillimpact — https://drillimpact.itch.io/psx-first-person-arms-free | CC0 | New rig retained; unused runtime animation clips removed; two grab poses retained; runtime procedural grip placement; glove PNG optimized without changing visible RGB colors. Original Blender and skin texture retained as source. |
+| assets/game/rifle.glb; assets/game/pistol.glb; assets/source/codecola/* | CodeCola — https://codecola.itch.io/psx-retro-style-gun-kit | Author permits use in projects, requires author credit, prohibits reselling the assets. Not CC0. | Original FBX meshes and PNGs retained as source; missing PSD references replaced with included diffuse PNGs; glTF runtime export; source animation tracks not used. |
+| assets/game/surfaces/*; tools/generate_surfaces.py; knife geometry in scripts/client/view_model.gd | Original Dashing prototype work, AI-assisted | No third-party art used | Procedural diffuse textures, primitive environment geometry, and simple knife mesh. |
 
-Sources inspected November 5, 2026. Neither uploaded ZIP contains a separate license/readme. Keep these source URLs and author credits. Confirm any additional redistribution/commercial-release questions with the author before public source-asset distribution.
+Required weapon credit: **Weapon models by CodeCola.** Additional credit: **First-person arms by Drillimpact.**
 
-The original ZIPs remain in the project conversation. Raw asset binaries are not committed in this foundation change and are not loaded by the range. Next art work: repair texture references, inspect model orientation/scale in a rendered scene, choose one rifle, pose the new arms to it, create reload/fire animations, and review the assembled first-person view. No finished rig integration is claimed. Preserve the original .blend and mesh files when integrating; do not overwrite originals with converted outputs.
+Neither uploaded ZIP includes a separate license text file. Published source-page terms were inspected November 5, 2026. Keep credits and source links in distributions. Confirm any broader public raw-asset redistribution questions with CodeCola before making source assets public. Do not apply a blanket code license to third-party assets.
 
-Planned credits: First-person arms by Drillimpact; weapon models by CodeCola. Do not apply a blanket project license to third-party assets.
+Raw source files live beneath assets/source with a .gdignore, so Godot does not require Blender or FBX tooling to run the game. The original ZIPs remain attached to the project conversation. Runtime GLBs embed their diffuse images; Godot may unpack image PNGs during import. gloves.png supplies the arms' override material. To edit the Blender source, relink its texture to arms_01.png or to the runtime glove texture as desired.

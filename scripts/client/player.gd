@@ -3,31 +3,51 @@ extends MovementBody
 var camera: Camera3D
 var paused: bool = false
 var pitch: float = 0.0
-var ammo: int = 30
-var reload_left: float = 0.0
-var shot_wait: float = 0.0
+var yaw: float = 0.0
+var eye_height: float = 1.62
 var hit_left: float = 0.0
 var view: Node3D
+var inventory := Loadout.new()
+var stair_camera_offset: float = 0.0
 
 func _ready() -> void:
  super._ready()
  camera = Camera3D.new()
  camera.position.y = 1.62
- camera.near = 0.04
+ camera.top_level = true
+ camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+ camera.near = 0.035
  camera.keep_aspect = Camera3D.KEEP_HEIGHT
  add_child(camera)
  camera.current = true
+ view = Node3D.new()
+ view.set_script(preload("res://scripts/client/view_model.gd"))
+ camera.add_child(view)
  Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
- if event is InputEventMouseMotion and not paused:
-  rotate_y(-event.relative.x * Preferences.sensitivity)
+ if paused:
+  return
+ if event is InputEventMouseMotion:
+  yaw -= event.relative.x * Preferences.sensitivity
   pitch = clampf(pitch - event.relative.y * Preferences.sensitivity, -1.5, 1.5)
-  camera.rotation.x = pitch
+ if event is InputEventMouseButton and event.pressed:
+  if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+   select_slot(posmod(inventory.selected - 1, 4))
+  elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+   select_slot((inventory.selected + 1) % 4)
+ for slot in range(4):
+  if event.is_action_pressed("slot_%d" % (slot + 1)):
+   select_slot(slot)
+
+func select_slot(slot: int) -> void:
+ if inventory.select(slot):
+  view.equip(slot)
 
 func _physics_process(delta: float) -> void:
  if paused:
   return
+ rotation.y = yaw
  var command := {
   "move": Input.get_vector("left", "right", "forward", "back"),
   "jump": Input.is_action_just_pressed("jump"),
@@ -35,40 +55,50 @@ func _physics_process(delta: float) -> void:
   "slide": Input.is_action_just_pressed("slide")
  }
  simulate(command, delta)
- camera.position.y = move_toward(camera.position.y, 0.85 if crouched else 1.62, delta * 7.0)
- camera.fov = Preferences.vertical_fov
- shot_wait = maxf(0.0, shot_wait - delta)
+ stair_camera_offset = maxf(stair_camera_offset - step_rise, -tuning.step_height * 2.0)
+ inventory.tick(delta)
  hit_left = maxf(0.0, hit_left - delta)
- if reload_left > 0.0:
-  reload_left = maxf(0.0, reload_left - delta)
-  if reload_left <= 0.0:
-   ammo = 30
- elif Input.is_action_just_pressed("reload") and ammo < 30:
-  reload_left = 1.6
- elif Input.is_action_pressed("fire") and shot_wait <= 0.0 and ammo > 0:
-  _fire()
+ if Input.is_action_just_pressed("reload"):
+  inventory.reload()
+ var fire := Input.is_action_pressed("fire") if inventory.weapon().automatic else Input.is_action_just_pressed("fire")
+ if fire and inventory.attack():
+  _attack()
  if global_position.y < -8.0 or Input.is_action_just_pressed("reset"):
   respawn()
 
-func _fire() -> void:
- ammo -= 1
- shot_wait = 0.1
+func _process(delta: float) -> void:
+ if paused:
+  return
+ # Render position between physics ticks; sample look directly, without mouse lag.
+ stair_camera_offset = move_toward(stair_camera_offset, 0.0, delta * 2.8)
+ eye_height = move_toward(eye_height, (0.85 if crouched else 1.62) + stair_camera_offset, delta * 5.5)
+ camera.global_position = get_global_transform_interpolated().origin + Vector3.UP * eye_height
+ camera.global_rotation = Vector3(pitch, yaw, 0.0)
+ camera.fov = Preferences.vertical_fov
+ var reload_fraction := 1.0 - inventory.reload_left / maxf(inventory.weapon().reload, 0.001)
+ view.animate(delta, inventory.reload_left > 0.0, reload_fraction, slide_left > 0.0)
+
+func _attack() -> void:
+ view.attack()
  var start := camera.global_position
- var end := start - camera.global_basis.z * 120.0
+ var end: Vector3 = start - camera.global_basis.z * inventory.weapon().range
  var query := PhysicsRayQueryParameters3D.create(start, end)
  query.exclude = [get_rid()]
  var result := get_world_3d().direct_space_state.intersect_ray(query)
  if not result.is_empty() and result.collider.has_method("take_hit"):
-  result.collider.take_hit()
+  result.collider.take_hit(inventory.weapon().damage)
   hit_left = 0.12
 
 func respawn() -> void:
  reset_at(Vector3(0.0, 0.05, 10.0))
  rotation = Vector3.ZERO
  pitch = 0.0
+ yaw = 0.0
+ reset_physics_interpolation()
+ eye_height = 1.62
  camera.rotation = Vector3.ZERO
- camera.position.y = 1.62
- ammo = 30
- reload_left = 0.0
- shot_wait = 0.0
+ camera.global_position = global_position + Vector3.UP * 1.62
+ stair_camera_offset = 0.0
+ inventory.reset()
+ view.equip(0)
  hit_left = 0.0

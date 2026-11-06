@@ -2,3 +2,8 @@
 builds/
 *.tmp
 *.blend1
+
+# Images unpacked automatically from embedded GLB textures by Godot.
+assets/game/arms*.png
+assets/game/rifle_*.png
+assets/game/pistol_*.png
