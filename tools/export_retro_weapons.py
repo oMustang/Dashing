@@ -50,8 +50,14 @@ for kind in ['Rifle','Pistol']:
  for o in rigs:
   world=o.matrix_world.copy();o.parent=root;o.matrix_parent_inverse=Matrix.Identity(4);o.matrix_basis=world
  bpy.ops.object.select_all(action='DESELECT')
- for o in [root]+rigs+meshes: o.select_set(True);o.hide_set(False);o.hide_viewport=False;o.hide_render=False
+ for o in [root]+rigs+meshes: o.hide_select=False;o.hide_set(False);o.hide_viewport=False;o.hide_render=False;o.select_set(True)
+ print('SELECTED_EXPORT',[(o.name,o.type) for o in bpy.context.selected_objects],flush=True)
  scene.frame_start=1;scene.frame_end=83;scene.frame_set(1)
  dest=out/'assets/game/retro';dest.mkdir(parents=True,exist_ok=True)
  bpy.ops.export_scene.gltf(filepath=str(dest/f'{kind.lower()}.glb'),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_force_sampling=True,export_optimize_animation_size=True,export_yup=True,export_cameras=False,export_lights=False)
+ import json, struct
+ data=(dest/f'{kind.lower()}.glb').read_bytes()
+ gltf=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ assert len(gltf.get('meshes',[])) >= 2, 'Export omitted arms or weapon geometry'
+ assert gltf.get('images'), 'Export omitted the supplied textures'
  print('DONE',kind,flush=True)
