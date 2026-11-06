@@ -35,9 +35,8 @@ func _ready() -> void:
  for i in range(1, 9):
   block(Vector3(-11, i * 0.12, 4 - i * 0.55), Vector3(3.5, i * 0.24, 0.55), Color("8a897a"))
  block(Vector3(-11, 0.96, -3), Vector3(3.5, 1.92, 5), Color("8a897a"))
- var ramp := block(Vector3(11, 0.6, -2), Vector3(4, 0.3, 7), Color("929281"))
- ramp.rotation.x = deg_to_rad(16.0)
- block(Vector3(11, 0.8, -9.5), Vector3(4, 1.6, 2), Color("8a897a"))
+ add_ramp(Vector3(11, 0, -2))
+ block(Vector3(11, 0.8, -8), Vector3(4, 1.6, 5), Color("8a897a"))
  # Rough depot dressing made from original primitives and authored tiling surfaces.
  for x in [-14.0, -7.0, 0.0, 7.0, 14.0]:
   block(Vector3(x, 0.08, -17.3), Vector3(0.16, 0.16, 1.0), Color("5b655a"))
@@ -94,3 +93,25 @@ func sign_at(words: String, at: Vector3) -> void:
  label.pixel_size = 0.008
  label.modulate = Color("f1e5bb")
  add_child(label)
+
+func add_ramp(at: Vector3) -> void:
+ # Solid wedge: flush with the floor at its toe and the landing at its top.
+ var points := PackedVector3Array([Vector3(-2,0,3.5),Vector3(2,0,3.5),Vector3(-2,0,-3.5),Vector3(2,0,-3.5),Vector3(-2,1.6,-3.5),Vector3(2,1.6,-3.5)])
+ var body := StaticBody3D.new()
+ body.position = at
+ var shape := ConvexPolygonShape3D.new()
+ shape.points = points
+ var collision := CollisionShape3D.new()
+ collision.shape = shape
+ body.add_child(collision)
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for face in [[0,4,5],[0,5,1],[0,2,4],[1,5,3],[2,3,5],[2,5,4],[0,1,3],[0,3,2]]:
+  for index in face:
+   surface.add_vertex(points[index])
+ surface.generate_normals()
+ var mesh := MeshInstance3D.new()
+ mesh.mesh = surface.commit()
+ mesh.material_override = materials["concrete"]
+ body.add_child(mesh)
+ add_child(body)

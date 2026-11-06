@@ -27,7 +27,7 @@ func _ready() -> void:
  add_child(collider)
  floor_snap_length = 0.35
  floor_max_angle = deg_to_rad(46.0)
- floor_constant_speed = false
+ floor_constant_speed = true
 
 # Commands contain local move axes and button edges; rendering never owns velocity.
 func simulate(command: Dictionary, delta: float) -> void:
@@ -50,6 +50,8 @@ func simulate(command: Dictionary, delta: float) -> void:
  var wish := (basis * Vector3(axis.x, 0.0, axis.y)).limit_length(1.0)
  wish.y = 0.0
  var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+ var normal := get_floor_normal() if grounded else Vector3.UP
+ var on_ramp := is_on_floor() and normal.y < 0.995 and normal.y >= cos(floor_max_angle)
  if command.get("dash", false) and dash_wait <= 0.0 and (grounded or not air_dash_used):
   dash_direction = wish.normalized() if wish.length_squared() > 0.01 else -basis.z
   dash_left = tuning.dash_duration
@@ -64,16 +66,16 @@ func simulate(command: Dictionary, delta: float) -> void:
    slide_buffer_left = 0.0
    slide_wait = tuning.slide_cooldown
    horizontal = horizontal.normalized() * minf(tuning.momentum_cap, maxf(tuning.slide_speed, horizontal.length() + tuning.slide_boost))
+   if on_ramp:
+    horizontal = horizontal.limit_length(11.5)
    carried_momentum = true
  var sliding := slide_left > 0.0
- var normal := get_floor_normal() if grounded else Vector3.UP
- var ramp_exit_y: float = -normal.dot(horizontal) / maxf(normal.y, 0.1) if grounded and sliding else 0.0
  var jumping := jump_left > 0.0 and coyote_left > 0.0
  if jumping:
   step_grace = 0.0
   var height := tuning.slide_jump_height if sliding else tuning.jump_height
   # Half-step compensation keeps the measured apex close to the configured height.
-  velocity.y = sqrt(2.0 * tuning.gravity * height) + 0.5 * tuning.gravity * delta + maxf(0.0, ramp_exit_y)
+  velocity.y = sqrt(2.0 * tuning.gravity * height) + 0.5 * tuning.gravity * delta
   jump_left = 0.0
   coyote_left = 0.0
   slide_left = 0.0
@@ -90,18 +92,25 @@ func simulate(command: Dictionary, delta: float) -> void:
  elif sliding and grounded:
   # Downhill gravity builds speed. Uphill momentum is deliberately arcade-like:
   # friction slows it, without gravity canceling a basic ramp slide.
-  var slope_force := Vector3.DOWN.slide(normal) * tuning.gravity
+  var slope_force := Vector3.DOWN.slide(normal) * tuning.gravity * (0.35 if on_ramp else 1.0)
   if slope_force.dot(horizontal) > 0.0:
    horizontal += Vector3(slope_force.x, 0.0, slope_force.z) * delta
   var speed := maxf(0.0, horizontal.length() - tuning.slide_friction * delta)
   if wish.length_squared() > 0.01:
-   var direction := horizontal.normalized().slerp(wish.normalized(), minf(1.0, tuning.slide_steering * delta))
+   var direction := horizontal.normalized()
+   if on_ramp:
+    # Ramp slides follow travel direction, with only gentle steering.
+    var turn := direction.signed_angle_to(wish.normalized(), Vector3.UP)
+    var turn_limit := deg_to_rad(20.0) * delta
+    direction = direction.rotated(Vector3.UP, clampf(turn, -turn_limit, turn_limit))
+   else:
+    direction = direction.slerp(wish.normalized(), minf(1.0, tuning.slide_steering * delta))
    horizontal = direction * speed
   else:
    horizontal = horizontal.normalized() * speed
-  horizontal = horizontal.limit_length(tuning.momentum_cap)
-  var on_ramp := normal.y < 0.995 and normal.y > 0.5
-  slide_left = tuning.slide_duration if on_ramp else maxf(0.0, slide_left - delta)
+  horizontal = horizontal.limit_length(11.5 if on_ramp else tuning.momentum_cap)
+  # Slopes no longer refresh the slide indefinitely.
+  slide_left = maxf(0.0, slide_left - delta)
   if speed < 2.0:
    slide_left = 0.0
  elif grounded:
@@ -126,9 +135,9 @@ func simulate(command: Dictionary, delta: float) -> void:
  if grounded and not jumping:
   _try_step(horizontal * delta)
  move_and_slide()
- # Preserve the tangent when a slide leaves the lip of an ascending ramp.
- if grounded and sliding and not is_on_floor() and ramp_exit_y > 0.5:
-  velocity.y = maxf(velocity.y, ramp_exit_y)
+ # Walking/sliding off a ramp should drop like a stair edge, not launch upward.
+ if on_ramp and not is_on_floor() and not jumping and velocity.y > 0.0:
+  velocity.y = 0.0
  if not is_on_floor() and not jumping:
   slide_left = 0.0
 
@@ -137,6 +146,9 @@ func _try_step(motion: Vector3) -> void:
   return
  var wall := KinematicCollision3D.new()
  if not test_move(global_transform, motion, wall):
+  return
+ # Walkable slopes must keep floor snapping instead of entering stair grace.
+ if wall.get_normal().y >= cos(floor_max_angle):
   return
  var raised := global_transform
  var up := Vector3.UP * tuning.step_height
