@@ -16,6 +16,8 @@ var crouched: bool = false
 var step_rise: float = 0.0
 var step_grace: float = 0.0
 var carried_momentum: bool = false
+var ground_carry_left: float = 0.0
+var was_grounded: bool = false
 
 func _ready() -> void:
  collider = CollisionShape3D.new()
@@ -32,26 +34,37 @@ func _ready() -> void:
 # Commands contain local move axes and button edges; rendering never owns velocity.
 func simulate(command: Dictionary, delta: float) -> void:
  var grounded := is_on_floor() or step_grace > 0.0
+ if grounded and not was_grounded and carried_momentum:
+  ground_carry_left = tuning.landing_chain_window
+ was_grounded = grounded
  step_grace = maxf(0.0, step_grace - delta)
+ ground_carry_left = maxf(0.0, ground_carry_left - delta)
  floor_snap_length = 0.0 if step_grace > 0.0 else 0.35
  step_rise = 0.0
  dash_wait = maxf(0.0, dash_wait - delta)
  slide_wait = maxf(0.0, slide_wait - delta)
  slide_buffer_left = maxf(0.0, slide_buffer_left - delta)
- if command.get("slide", false):
-  slide_buffer_left = 0.14
  jump_left = maxf(0.0, jump_left - delta)
  coyote_left = tuning.coyote_time if grounded else maxf(0.0, coyote_left - delta)
  if grounded:
   air_dash_used = false
  if command.get("jump", false):
   jump_left = tuning.jump_buffer
+ if command.get("slide", false):
+  slide_buffer_left = tuning.slide_buffer
+  # A fresh crouch press can cut the ascent for a quicker return to a slide.
+  if not grounded and tuning.air_slide_cuts_jump:
+   velocity.y = minf(velocity.y, 0.0)
+
  var axis: Vector2 = command.get("move", Vector2.ZERO)
  var wish := (basis * Vector3(axis.x, 0.0, axis.y)).limit_length(1.0)
  wish.y = 0.0
  var horizontal := Vector3(velocity.x, 0.0, velocity.z)
- var normal := get_floor_normal() if grounded else Vector3.UP
+ var normal := get_floor_normal() if is_on_floor() else Vector3.UP
  var on_ramp := is_on_floor() and normal.y < 0.995 and normal.y >= cos(floor_max_angle)
+ var crouch_held: bool = command.get("crouch", false)
+
+ # Preserve the existing dash binding and ability rules.
  if command.get("dash", false) and dash_wait <= 0.0 and (grounded or not air_dash_used):
   dash_direction = wish.normalized() if wish.length_squared() > 0.01 else -basis.z
   dash_left = tuning.dash_duration
@@ -60,86 +73,104 @@ func simulate(command: Dictionary, delta: float) -> void:
   carried_momentum = true
   if not grounded:
    air_dash_used = true
+
  if slide_buffer_left > 0.0 and grounded and dash_left <= 0.0 and slide_wait <= 0.0:
-  if horizontal.length() > 2.0:
+  if horizontal.length() >= tuning.slide_min_speed:
    slide_left = tuning.slide_duration
-   slide_buffer_left = 0.0
    slide_wait = tuning.slide_cooldown
+   slide_buffer_left = 0.0
    horizontal = horizontal.normalized() * minf(tuning.momentum_cap, maxf(tuning.slide_speed, horizontal.length() + tuning.slide_boost))
-   if on_ramp:
-    horizontal = horizontal.limit_length(11.5)
    carried_momentum = true
+
  var sliding := slide_left > 0.0
+ var ramp_up_speed: float = maxf(0.0, -normal.dot(horizontal) / maxf(normal.y, 0.1)) if on_ramp else 0.0
  var jumping := jump_left > 0.0 and coyote_left > 0.0
  if jumping:
   step_grace = 0.0
   var height := tuning.slide_jump_height if sliding else tuning.jump_height
-  # Half-step compensation keeps the measured apex close to the configured height.
-  velocity.y = sqrt(2.0 * tuning.gravity * height) + 0.5 * tuning.gravity * delta
+  var ramp_boost := minf(ramp_up_speed * tuning.ramp_jump_transfer, tuning.ramp_jump_boost_cap) if sliding else 0.0
+  velocity.y = sqrt(2.0 * tuning.gravity * height) + 0.5 * tuning.gravity * delta + ramp_boost
+  if not sliding and not carried_momentum and wish.length_squared() > 0.01:
+   horizontal = wish * tuning.ground_speed
+  slide_left = 0.0
   jump_left = 0.0
   coyote_left = 0.0
-  slide_left = 0.0
   grounded = false
  elif grounded:
   velocity.y = 0.0
  if not grounded:
   velocity.y -= tuning.gravity * delta
+
  if dash_left > 0.0:
   horizontal = dash_direction * tuning.dash_speed
   dash_left = maxf(0.0, dash_left - delta)
   if dash_left < 0.000001:
    dash_left = 0.0
  elif sliding and grounded:
-  # Downhill gravity builds speed. Uphill momentum is deliberately arcade-like:
-  # friction slows it, without gravity canceling a basic ramp slide.
-  var slope_force := Vector3.DOWN.slide(normal) * tuning.gravity * (0.35 if on_ramp else 1.0)
-  if slope_force.dot(horizontal) > 0.0:
+  # Slide heading follows earned travel, not unrestricted camera steering.
+  var slope_force := Vector3.DOWN.slide(normal) * tuning.gravity * tuning.slide_slope_force
+  var downhill := on_ramp and slope_force.dot(horizontal) > 0.5
+  if downhill:
    horizontal += Vector3(slope_force.x, 0.0, slope_force.z) * delta
   var speed := maxf(0.0, horizontal.length() - tuning.slide_friction * delta)
-  if wish.length_squared() > 0.01:
-   var direction := horizontal.normalized()
-   if on_ramp:
-    # Ramp slides follow travel direction, with only gentle steering.
-    var turn := direction.signed_angle_to(wish.normalized(), Vector3.UP)
-    var turn_limit := deg_to_rad(20.0) * delta
-    direction = direction.rotated(Vector3.UP, clampf(turn, -turn_limit, turn_limit))
-   else:
-    direction = direction.slerp(wish.normalized(), minf(1.0, tuning.slide_steering * delta))
-   horizontal = direction * speed
-  else:
-   horizontal = horizontal.normalized() * speed
-  horizontal = horizontal.limit_length(11.5 if on_ramp else tuning.momentum_cap)
-  # Slopes no longer refresh the slide indefinitely.
+  var direction := horizontal.normalized()
+  if wish.length_squared() > 0.01 and direction.length_squared() > 0.01:
+   var turn := direction.signed_angle_to(wish.normalized(), Vector3.UP)
+   var limit := deg_to_rad(tuning.slide_steering) * delta
+   direction = direction.rotated(Vector3.UP, clampf(turn, -limit, limit))
+  horizontal = (direction * speed).limit_length(tuning.momentum_cap)
   slide_left = maxf(0.0, slide_left - delta)
-  if speed < 2.0:
+  if downhill and speed > tuning.ground_speed:
+   slide_left = maxf(slide_left, 0.1)
+  if speed < tuning.slide_min_speed:
    slide_left = 0.0
  elif grounded:
-  # Normal walking is firm. Earned overspeed gets a short landing window for chaining.
   if wish.length_squared() < 0.001:
+   # Firm stops apply to walking, not to an active slide.
    horizontal = Vector3.ZERO
    carried_momentum = false
+   ground_carry_left = 0.0
   else:
-   var speed := move_toward(horizontal.length(), tuning.ground_speed, (tuning.momentum_ground_drag if carried_momentum else tuning.ground_acceleration) * delta)
+   var target_speed := tuning.crouch_speed if crouch_held else tuning.ground_speed
+   var speed := horizontal.length()
+   if not carried_momentum or crouch_held or speed <= target_speed:
+    speed = move_toward(minf(speed, target_speed), target_speed, tuning.ground_acceleration * delta)
+   elif ground_carry_left <= 0.0:
+    speed = move_toward(speed, target_speed, tuning.momentum_ground_drag * delta)
    horizontal = wish.normalized() * speed
-   carried_momentum = carried_momentum and speed > tuning.ground_speed + 0.01
+   carried_momentum = carried_momentum and speed > target_speed + 0.01
  else:
-  # Air control never erases earned overspeed or accelerates forward without a limit.
-  var speed_before := horizontal.length()
-  if wish.length_squared() > 0.01:
-   var add_speed := maxf(0.0, tuning.ground_speed - horizontal.dot(wish))
-   horizontal += wish * minf(add_speed, tuning.air_acceleration * delta)
-  horizontal = horizontal.limit_length(maxf(tuning.air_cap, speed_before) if carried_momentum else tuning.air_cap)
+  horizontal = _air_move(horizontal, wish, delta)
+
  velocity.x = horizontal.x
  velocity.z = horizontal.z
- _set_crouched(slide_left > 0.0 and not jumping)
+ _set_crouched(not jumping and grounded and (slide_left > 0.0 or crouch_held))
  if grounded and not jumping:
   _try_step(horizontal * delta)
  move_and_slide()
- # Walking/sliding off a ramp should drop like a stair edge, not launch upward.
- if on_ramp and not is_on_floor() and not jumping and velocity.y > 0.0:
-  velocity.y = 0.0
- if not is_on_floor() and not jumping:
+ # Walking stays grounded normally; only an active slide transfers the ramp tangent.
+ if on_ramp and not is_on_floor() and not jumping:
+  if sliding and not is_on_ceiling():
+   velocity.y = clampf(maxf(velocity.y, ramp_up_speed), 0.0, tuning.ramp_glide_lift_cap)
+  elif velocity.y > 0.0:
+   velocity.y = 0.0
+ if not is_on_floor() and step_grace <= 0.0:
   slide_left = 0.0
+
+func _air_move(horizontal: Vector3, wish: Vector3, delta: float) -> Vector3:
+ if wish.length_squared() < 0.001:
+  return horizontal
+ var speed := horizontal.length()
+ if speed < 0.1:
+  return wish * minf(tuning.ground_speed, tuning.air_acceleration * delta)
+ var direction := horizontal / speed
+ var turn := direction.signed_angle_to(wish.normalized(), Vector3.UP)
+ var limit := deg_to_rad(tuning.air_turn_rate) * delta
+ direction = direction.rotated(Vector3.UP, clampf(turn, -limit, limit))
+ # Steering changes heading without discarding a slide-jump's speed.
+ if not carried_momentum:
+  speed = move_toward(speed, tuning.ground_speed, tuning.air_acceleration * delta)
+ return direction * minf(speed, maxf(tuning.momentum_cap, tuning.dash_speed) if carried_momentum else tuning.air_cap)
 
 func _try_step(motion: Vector3) -> void:
  if motion.length_squared() < 0.00001:
@@ -208,6 +239,8 @@ func reset_at(point: Vector3) -> void:
  coyote_left = 0.0
  air_dash_used = false
  carried_momentum = false
+ ground_carry_left = 0.0
+ was_grounded = false
  step_rise = 0.0
  step_grace = 0.0
  _set_crouched(false)

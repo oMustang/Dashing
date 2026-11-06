@@ -52,7 +52,8 @@ func _physics_process(delta: float) -> void:
   "move": Input.get_vector("left", "right", "forward", "back"),
   "jump": Input.is_action_just_pressed("jump"),
   "dash": Input.is_action_just_pressed("dash"),
-  "slide": Input.is_action_just_pressed("slide")
+  "slide": Input.is_action_just_pressed("slide"),
+  "crouch": Input.is_action_pressed("slide")
  }
  simulate(command, delta)
  stair_camera_offset = maxf(stair_camera_offset - step_rise, -tuning.step_height * 2.0)
