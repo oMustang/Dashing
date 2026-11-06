@@ -1,0 +1,144 @@
+{
+  "idle": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_basePose",
+      "shotgun01_BasePose"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "breathing": {
+    "frames": 160,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_breathing"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "draw": {
+    "frames": 25,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_DrawWeapon"
+    ],
+    "arms_action": "arms_DrawWeapon"
+  },
+  "fire": {
+    "frames": 24,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_Fire",
+      "shotgun01_fire"
+    ],
+    "arms_action": "arms_Fire"
+  },
+  "fireaiming": {
+    "frames": 25,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_Fire_Aiming",
+      "shotgun01_fire_Aiming"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "hide": {
+    "frames": 12,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_hideWeapon"
+    ],
+    "arms_action": "arms_HideWeapon"
+  },
+  "interaction": {
+    "frames": 10,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_Interaction"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "reloadend": {
+    "frames": 33,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_ReloadEnd",
+      "shotgun01_ReloadEnd"
+    ],
+    "arms_action": "arms_ReloadEnd"
+  },
+  "reloadstart": {
+    "frames": 11,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_ReloadStart",
+      "shotgun01_ReloadStart"
+    ],
+    "arms_action": "arms_ReloadStart"
+  },
+  "reloadstep": {
+    "frames": 17,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_ReloadStep",
+      "shotgun01_ReloadStep"
+    ],
+    "arms_action": "arms_ReloadStep"
+  },
+  "run": {
+    "frames": 20,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_running"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "walk": {
+    "frames": 40,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_walking"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "walkaiming": {
+    "frames": 40,
+    "fps": 24,
+    "weapon_actions": [
+      "movement_walking_Aiming"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "aimend": {
+    "frames": 12,
+    "fps": 24,
+    "weapon_actions": [
+      "shotgun01_AimEnd"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "aimpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "shotgun01_AimPose"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "aimstart": {
+    "frames": 12,
+    "fps": 24,
+    "weapon_actions": [
+      "shotgun01_AimStart"
+    ],
+    "arms_action": "arms_basePose"
+  },
+  "crouchpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "shotgun01_CrouchPose"
+    ],
+    "arms_action": "arms_basePose"
+  }
+}

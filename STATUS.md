@@ -1,3 +1,7 @@
+# Full Retro Weapon Pack import and alignment correction — November 6, 2026
+
+All four coordinated weapon sets, complete source action libraries, supplied textures, spare magazines, projectiles and FX building blocks are imported. The active loadout remains rifle/pistol. The export now preserves armature-object movement by baking it into root bones, resets sparse action defaults, and retains skin influences. See docs/RETRO_WEAPONS.md for the effect inventory, retargeting options and editing workflow. Movement, environment, project settings and weapon balance are unchanged. Godot import and animation bindings pass for all four weapons (72 clips); all nine inventory assertions pass. Source/export comparison passes for 14,170 sampled bone positions at a 0.5mm tolerance. Windows visual/playfeel review remains with the owner.
+
 # Retro Weapon Pack replacement — November 6, 2026
 
 Current weapon art uses the supplied Retro Weapon Pack. Rifle/pistol have matching arms and authored draw/fire/reload clips; editable packed Blender sources and an export script are included. Old arms, weapon textures, grip solver and procedural knife are removed. Slots 3–4 are empty. Godot 4.7.2 import, animation binding checks and the nine inventory assertions pass. Windows visual/playfeel review is pending with the owner. Movement and environment are unchanged. See docs/RETRO_WEAPONS.md for editing and owner playtest checks.

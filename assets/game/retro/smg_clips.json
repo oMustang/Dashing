@@ -1,0 +1,122 @@
+{
+  "aimend": {
+    "frames": 10,
+    "fps": 24,
+    "weapon_actions": [
+      "AimEnd"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "aimpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "AimPose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "aimstart": {
+    "frames": 10,
+    "fps": 24,
+    "weapon_actions": [
+      "AimStart"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "idle": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_BasePose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "breathing": {
+    "frames": 200,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Breathing"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "breathingaiming": {
+    "frames": 200,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_BreathingAiming"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "draw": {
+    "frames": 13,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Draw"
+    ],
+    "arms_action": "Arms_Draw"
+  },
+  "fire": {
+    "frames": 12,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Fire"
+    ],
+    "arms_action": "Arms_Fire"
+  },
+  "fireaiming": {
+    "frames": 14,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_FireAiming"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "hide": {
+    "frames": 11,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Hide"
+    ],
+    "arms_action": "Arms_Hide"
+  },
+  "interaction": {
+    "frames": 14,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Interaction"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "reload": {
+    "frames": 67,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Reload"
+    ],
+    "arms_action": "Arms_Reload"
+  },
+  "run": {
+    "frames": 25,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Run"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "walk": {
+    "frames": 40,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_Walk"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "walkaiming": {
+    "frames": 40,
+    "fps": 24,
+    "weapon_actions": [
+      "Smg_WalkAiming"
+    ],
+    "arms_action": "Arms_BasePose"
+  }
+}

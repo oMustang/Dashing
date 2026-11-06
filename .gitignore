@@ -7,3 +7,10 @@ builds/
 assets/game/arms*.png
 assets/game/rifle_*.png
 assets/game/pistol_*.png
+
+# Reproducible animation-export verification samples.
+/*_reference.json
+
+# Godot regenerates these unpacked copies from embedded pack textures.
+assets/game/retro/*.png
+assets/game/retro/extras/*.png

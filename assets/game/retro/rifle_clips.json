@@ -1,0 +1,170 @@
+{
+  "aimend": {
+    "frames": 11,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_AimEnd"
+    ],
+    "arms_action": "Arms_AimEnd"
+  },
+  "fireaiming": {
+    "frames": 14,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_AimFire"
+    ],
+    "arms_action": "Arms_AimFireAiming"
+  },
+  "aimpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_AimPose"
+    ],
+    "arms_action": "Arms_AimPose"
+  },
+  "aimstart": {
+    "frames": 11,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_AimStart"
+    ],
+    "arms_action": "Arms_AimStart"
+  },
+  "idle": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_BasePose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "breathing": {
+    "frames": 120,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Breathing"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "breathingaiming": {
+    "frames": 120,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Breathing_Aiming"
+    ],
+    "arms_action": "Arms_AimPose"
+  },
+  "breathingcrouching": {
+    "frames": 120,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Breathing_Crouching"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "crouchpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_CrouchPose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "draw": {
+    "frames": 20,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Draw"
+    ],
+    "arms_action": "Arms_Draw"
+  },
+  "emptymagazinepose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_EmptyMagazinePose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "fire": {
+    "frames": 12,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Fire"
+    ],
+    "arms_action": "Arms_Fire"
+  },
+  "hide": {
+    "frames": 20,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Hide"
+    ],
+    "arms_action": "Arms_Hide"
+  },
+  "interaction": {
+    "frames": 11,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Interact"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "reload": {
+    "frames": 83,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Reload"
+    ],
+    "arms_action": "Arms_Reload"
+  },
+  "run": {
+    "frames": 20,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Run"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "runwithpose": {
+    "frames": 20,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Run_WithPose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "sprintpose": {
+    "frames": 2,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_SprintPose"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "walk": {
+    "frames": 30,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Walk"
+    ],
+    "arms_action": "Arms_BasePose"
+  },
+  "walkaiming": {
+    "frames": 30,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Walk_Aiming"
+    ],
+    "arms_action": "Arms_AimPose"
+  },
+  "walkcrouching": {
+    "frames": 30,
+    "fps": 24,
+    "weapon_actions": [
+      "Rifle_Walk_Crouching"
+    ],
+    "arms_action": "Arms_BasePose"
+  }
+}

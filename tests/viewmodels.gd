@@ -14,5 +14,13 @@ func verify() -> void:
    view.animate(0.016,true,0.5,false)
    view.animate(0.016,false,0.0,false)
    view.attack()
+ for weapon in ["smg", "shotgun"]:
+  var scene = load("res://assets/game/retro/%s.glb" % weapon).instantiate()
+  root.add_child(scene)
+  assert(scene.find_children("*", "MeshInstance3D", true, false).size() >= 2)
+  var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+  assert(player.has_animation("fire") and player.has_animation("idle"))
+  print("PASS imported ",weapon," with ",player.get_animation_list().size()," clips")
+  scene.queue_free()
  print("PASS viewmodel scenes and animation bindings")
  quit()
