@@ -4,7 +4,7 @@ Working title: Dashing. Owner feedback recorded November 5, 2026. This file sepa
 
 ## Current prototype direction
 
-- Standalone first-person movement shooter with PSX / CS 1.6 visual influences. More visual references are forthcoming; final treatment remains open.
+- Standalone first-person movement shooter with PSX / CS 1.6 visual influences. Owner supplied CS 1.6 and GoldenEye-era screenshots: worn photographic surfaces, angular models, readable lighting, and detailed first-person weapon silhouettes. Final treatment still needs an in-engine art test.
 - Movement should be approachable and easy to learn, inspired by Roblox Rivals, including easy slides. Sliding is a requested addition to the original jump/dash scope; tune its behavior through playtesting.
 - GunZ is an asset/art reference. Its difficult K-style learning curve and beginner-unfriendly execution are not the desired movement model. Do not require complex animation cancels or obscure input sequences for basic competitive movement.
 - Try fully accurate shooting during movement, jumping, and dashing. Start with hip fire only and evaluate the feel through playtesting.
@@ -39,8 +39,8 @@ Melee implementation and the relationship between these abilities and a universa
 ## Development setup
 
 - Owner reference PC: Ryzen 7 9800X3D, GeForce RTX 5070, 32 GB DDR5; Windows workflow.
-- Owner currently uses browser-based GitHub and has not installed the development tools.
+- Owner installed Godot 4.7.2.stable.official [ed1daf0bf] and GitHub Desktop. Development uses this chat/GitHub; owner runs the Windows editor and playtests.
 - Owner is happy to do editor work and playtesting.
 - Start with stable standard Godot 4 (GDScript), GitHub Desktop for a local checkout, and Blender for original asset work. Pin the exact engine version when initializing the project.
 - Repository: https://github.com/oMustang/Dashing
-- Visual references are pending.
+- Visual references and both asset ZIPs have been received. Candidate packs: Drillimpact PSX First Person Arms and CodeCola PSX gun kit; see ASSET_LICENSES.md for terms and import findings.

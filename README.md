@@ -1,1 +1,54 @@
 # Dashing
+
+Standalone first-person movement shooter prototype. Godot **4.7.2 stable official ed1daf0bf**, standard/GDScript, Compatibility renderer, 60 Hz physics. Windows-first; current automated validation was on Linux headless Godot only.
+
+## First run on Windows
+
+1. GitHub Desktop: select Dashing, Fetch origin, then Pull origin. Use the main branch.
+2. In Godot's project manager choose Import, browse to this checkout's `project.godot`, and open it. Do not create a second project.
+3. Press F5 (Run Project). The offline movement range opens directly.
+4. Escape opens settings and releases the mouse. Resume captures it again.
+
+| Control | Action |
+| --- | --- |
+| WASD / mouse | Move / look |
+| Space | Jump (buffered; no automatic bunny hopping yet) |
+| Left Shift | Directional dash, or forward with no movement input |
+| Left Ctrl | Start a slide while moving on the ground |
+| Left mouse | Accurate hitscan target practice |
+| R | Reload |
+| T | Reset position, movement state, and ammo |
+| Escape | Settings / resume |
+
+Targets disappear after five hits and return after two seconds. This is an intentionally simple test range: no finished environment art, visible weapon/arms, audio, recoil, opponents, or combat replication yet. Stairs are a collision test; automatic stair stepping is pending, so use jump on steps if necessary. The slide collider stays low when a ceiling prevents standing. Test that behavior in the SLIDE tunnel.
+
+Sensitivity, vertical FOV, and volume persist in Godot's user settings. Fullscreen can be toggled but is not persisted yet. Camera shake, bob, and motion blur are absent. Tune movement in `resources/movement.tres` using the Inspector; defaults live in `scripts/shared/movement_tuning.gd`. One unit is one meter. Dash defaults: 16 m/s for 0.15s, 1s cooldown, one air dash per landing. Air speed after the dash is capped at 11 m/s.
+
+## Source launch commands
+
+Replace `godot` with the full path to your Godot executable. In PowerShell, a quoted executable path needs the `&` call operator.
+
+```text
+godot --path .
+godot --headless --path . -- --server
+godot --headless --path . -- --connect 127.0.0.1
+godot --headless --path . --script res://tests/movement.gd
+```
+
+Server/connection modes currently validate transport and version handshake only. They do not launch a multiplayer arena or replicate player state. Run one server and two connection processes for the transport smoke test. UDP port 27877, maximum four peers, eight-second client timeout, five-second unverified-peer timeout. Build mismatch rejects connection. Close with Ctrl+C. Direct internet access and firewall configuration are not tested.
+
+## Export
+
+Install export templates matching Godot 4.7.2 through Editor > Manage Export Templates. Project > Export contains Windows Desktop and Linux Server presets. Create `builds/windows` or `builds/linux` before export. The Linux preset is a dedicated-server export; run its executable with `--headless -- --server`. Neither packaged export has been validated. Do not label these presets as delivered binaries.
+
+## Structure and next work
+
+- `scripts/shared`: movement simulation and one tuning resource interface.
+- `scripts/client`: local input/camera, preferences, and HUD.
+- `scripts/range`: simple range geometry and five-hit targets.
+- `scripts/server`: initial ENet transport handshake only.
+- `docs/BUILD_PLAN.md`: original brief; `suggestions.md`: subsequent owner decisions.
+- `STATUS.md`: exact checks and remaining milestone work.
+- `ASSET_LICENSES.md`: proposed asset provenance and import findings.
+
+The source foundation was AI-assisted. Owner movement/art approval, Windows launch, profiling, and all real-network gameplay validation remain pending. No performance claims are made.
