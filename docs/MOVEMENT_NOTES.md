@@ -23,4 +23,4 @@ These are qualitative references. Godot implementation and all tuning values are
 
 ## Art revision
 
-Rifle and pistol are CodeCola meshes with included diffuse PNGs reassigned in Godot and exported to glTF. Arms are Drillimpact's supplied rig, using authored grab finger poses, custom two-bone placement, and the glove texture. Reload is a basic whole-assembly dip; no detailed magazine/bolt manipulation is claimed. Knife and rough tiling environment textures are original prototype work. Source Blender/FBX files remain separate from runtime assets and are excluded from engine import.
+Rifle, pistol and matching arms now come from the owner-supplied Retro Weapon Pack. Coordinated authored draw, fire and reload clips replace the old grip solver and assembly dip. See ASSET_LICENSES.md and docs/RETRO_WEAPONS.md. Movement settings are unchanged by this asset replacement.

@@ -1,3 +1,9 @@
+# Retro Weapon Pack replacement — November 6, 2026
+
+Current weapon art uses the supplied Retro Weapon Pack. Rifle/pistol have matching arms and authored draw/fire/reload clips; editable packed Blender sources and an export script are included. Old arms, weapon textures, grip solver and procedural knife are removed. Slots 3–4 are empty. Godot 4.7.2 import, animation binding checks and the nine inventory assertions pass. Windows visual/playfeel review is pending with the owner. Movement and environment are unchanged. See docs/RETRO_WEAPONS.md for editing and owner playtest checks.
+
+The earlier 0.2 status below is historical and describes the previous asset setup, not this replacement. Its previous visual verification does not validate the new pack.
+
 # Dashing 0.2 status — November 5, 2026
 
 ## Current scope

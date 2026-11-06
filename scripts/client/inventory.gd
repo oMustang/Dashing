@@ -4,7 +4,7 @@ extends RefCounted
 const WEAPONS: Array[Dictionary] = [
  {"name": "RIFLE", "magazine": 30, "interval": 0.1, "reload": 1.6, "damage": 20, "range": 120.0, "automatic": true},
  {"name": "PISTOL", "magazine": 12, "interval": 0.23, "reload": 1.25, "damage": 25, "range": 80.0, "automatic": false},
- {"name": "KNIFE", "magazine": 0, "interval": 0.45, "reload": 0.0, "damage": 50, "range": 2.1, "automatic": false},
+ {"name": "EMPTY", "magazine": 0, "interval": 0.0, "reload": 0.0, "damage": 0, "range": 0.0, "automatic": false},
  {"name": "EMPTY", "magazine": 0, "interval": 0.0, "reload": 0.0, "damage": 0, "range": 0.0, "automatic": false}
 ]
 var selected: int = 0
@@ -35,7 +35,7 @@ func reload() -> void:
   reload_left = weapon().reload
 
 func attack() -> bool:
- if selected == 3 or attack_wait > 0.0 or reload_left > 0.0:
+ if weapon().damage <= 0 or attack_wait > 0.0 or reload_left > 0.0:
   return false
  if weapon().magazine > 0:
   if rounds[selected] <= 0:

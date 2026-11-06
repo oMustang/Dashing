@@ -15,9 +15,9 @@ Standalone first-person movement shooter prototype. Godot **4.7.2 stable officia
 | Space | Jump (buffered; no automatic bunny hopping yet) |
 | Left Shift | Directional dash, or forward with no movement input |
 | Left Ctrl or C | Slide; jump during a slide to carry speed |
-| 1 / 2 / 3 / 4 | Rifle / pistol / knife / empty |
+| 1 / 2 / 3 / 4 | Rifle / pistol / empty / empty |
 | Mouse wheel | Cycle the four slots |
-| Left mouse | Fire / knife attack |
+| Left mouse | Fire |
 | R | Reload the equipped gun |
 | T | Reset position, movement state, and loadout |
 | Escape | Settings / resume |
@@ -26,7 +26,7 @@ The four-slot HUD highlights the equipped item. Rifle: 30 rounds, automatic, 20 
 
 Normal walking stops firmly on release and changes direction without leftover sideways drift. Slides, slide-jumps, downhill slopes, and ramp lips carry earned speed; landing gives a short window to chain it. Stairs up to 32cm can be walked up; low ceilings prevent unsafe steps or standing. The right-side ramp has an open lip and a separate landing platform for slide-jump practice. See `docs/MOVEMENT_NOTES.md` for tuning and research limits.
 
-Textured first-person arms, rifle, and pistol use the supplied packs. The knife and rough environment surfaces are original prototype geometry/materials. Reload is a simple assembly dip, not a finished magazine animation. There is no audio, opponents, network combat, or final environment art yet. Some hand intersections and near-wall weapon clipping may remain; this is a playable art/mechanics iteration, not the portfolio release.
+First-person arms, rifle and pistol now use the supplied Retro Weapon Pack, including its coordinated draw, fire and reload animations. Slots 3–4 are empty because this pack has no knife. Editable rigs with packed textures are in `assets/source/retro`; Godot uses exported GLBs and does not require Blender. Movement and the environment are unchanged. There is no audio, opponents or network combat yet.
 
 Sensitivity, vertical FOV, and volume persist in Godot's user settings. Fullscreen can be toggled but is not persisted yet. Camera shake, bob, and motion blur are absent. Tune movement in `resources/movement.tres` using the Inspector; defaults live in `scripts/shared/movement_tuning.gd`. One unit is one meter. Dash defaults: 16 m/s for 0.15s, 1s cooldown, one air dash per landing. Earned momentum caps at 20 m/s; ordinary air control caps at 11 m/s. Runtime assets need no Blender installation.
 

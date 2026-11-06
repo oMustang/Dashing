@@ -19,7 +19,7 @@ func _initialize() -> void:
  check(loadout.rounds[0] == 29 and loadout.rounds[1] == 11,"switching cancels reload without filling either weapon")
  loadout.select(2)
  loadout.tick(0.3)
- check(loadout.attack() and loadout.rounds[2] == 0,"knife attacks without consuming ammo")
+ check(not loadout.attack() and loadout.rounds[2] == 0,"third slot is empty and cannot attack")
  loadout.select(3)
  loadout.tick(1.0)
  check(not loadout.attack(),"empty slot cannot attack")
